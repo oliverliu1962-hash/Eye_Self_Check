@@ -16,7 +16,7 @@ p{margin:0 0 14px}a{color:inherit}small,.soft{color:var(--soft);font-size:15px}
 header{display:flex;justify-content:space-between;gap:8px;padding:8px 16px;max-width:680px;margin:auto}
 main{max-width:680px;margin:auto;padding:12px 16px 56px}
 button{font:inherit;font-weight:600;min-height:48px;padding:10px 18px;border:2px solid var(--ink);background:none;color:inherit;border-radius:8px;cursor:pointer;touch-action:manipulation}
-button.go{background:var(--ink);color:var(--bg);width:100%;margin-top:8px}header button{min-height:44px;border:0;padding:8px 4px}
+button.go{background:var(--ink);color:var(--bg);width:100%;margin-top:8px}header button{min-height:44px;border:0;padding:8px 4px}#lang{display:flex;flex:none;border:2px solid var(--ink);border-radius:8px;overflow:hidden}#lang button{border-radius:0;padding:6px 12px;font-size:15px}#lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:3px}
 .col{display:grid;gap:10px;margin:14px 0}.col button{text-align:start}.share{display:block;padding:12px 18px;border-radius:8px;background:var(--green);color:#111;font-weight:600;text-decoration:none}
 ol{padding-inline-start:22px;margin:0 0 16px}li{margin-bottom:8px}
@@ -37,7 +37,7 @@ input[type=number],textarea{font:inherit;font-size:18px;padding:10px;border:2px 
 .ends{margin:0 -16px;background:#fff;color:#111;padding:16px 0}.ends i{display:block;height:26px;background:#2fb36d}.ends div{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><button id="back" hidden></button><span></span><button id="lang"></button></header>
+<header><button id="back" hidden></button><span></span><div id="lang" role="group" aria-label="Language 語言"><button data-l="0" lang="en">English</button><button data-l="1" lang="zh-Hant">繁體中文</button></div></header>
 <main id="app"></main>
 <script>
 {
@@ -50,10 +50,10 @@ const t=(a,l=db.lang)=>Array.isArray(a)?(a[l]??a[0]):a;
 const $=s=>document.querySelector(s),app=$('#app');
 let acts=[],cur=null,run=0;
 const b=(label,fn,cls='',x='')=>{acts.push(fn);return`<button class="${cls}" data-i="${acts.length-1}" ${x}>${t(label)}</button>`};
-const draw=()=>{acts=[];document.documentElement.lang=LANGS[db.lang];$('#lang').textContent=db.lang?'English':'繁體中文';$('#back').textContent=t(['← All checks','← 全部檢查']);$('#back').hidden=cur===home;const after=cur();if(typeof after==='function')after()};
+const draw=()=>{acts=[];document.documentElement.lang=LANGS[db.lang];document.querySelectorAll('#lang button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.l===db.lang));$('#back').textContent=t(['← All checks','← 全部檢查']);$('#back').hidden=cur===home;const after=cur();if(typeof after==='function')after()};
 const go=f=>{run++;cur=f;draw();scrollTo(0,0)};
 app.addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(x&&!x.disabled)acts[x.dataset.i](x)});
-$('#lang').onclick=()=>{db.lang=1-db.lang;save();draw()};
+$('#lang').onclick=e=>{const x=e.target.closest('[data-l]');if(x&&+x.dataset.l!==db.lang){db.lang=+x.dataset.l;save();draw()}};
 $('#back').onclick=()=>go(home);
 const day=()=>{const d=new Date,p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 const EYES=['R','L'],eye=e=>e==='R'?['right eye','右眼']:['left eye','左眼'];
