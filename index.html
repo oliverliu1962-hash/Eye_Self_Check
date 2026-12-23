@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Eye_Self_Check</title>
+<meta name="claude:search" content="Eye self-check app for a phone, in English and Traditional Chinese. A person answers warning-sign questions, sets the screen size with a bank card, then tests sharpness, myopia, presbyopia, astigmatism, color vision, an Amsler grid and dry eye, and copies a summary for an eye doctor. Red and green optician's panels with tumbling E letters. Also called a home vision test or eye chart.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Eye Check">
+<meta property="og:title" content="Eye self-check 眼睛自我檢查"><meta property="og:description" content="Free eye self-screening on your phone. Not a diagnosis. 免費手機眼睛自我篩檢，不能取代醫師診斷。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f4f4f2);--soft:light-dark(#5a5a5a,#b5b5b0);--line:light-dark(#dcdcd8,#383836);--red:#f0483c;--green:#2fb36d;--warn:light-dark(#b3160c,#ff8a7f);--panel:light-dark(#f3f3f0,#1e1e1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0 0 12px;font-weight:800;text-wrap:balance}h1{font-size:36px}h2{font-size:28px}h3{font-size:18px;margin:22px 0 4px}
+p{margin:0 0 14px}a{color:inherit}small,.soft{color:var(--soft);font-size:15px}
+header{display:flex;justify-content:space-between;gap:8px;padding:8px 16px;max-width:680px;margin:auto}
+main{max-width:680px;margin:auto;padding:12px 16px 56px}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 18px;border:2px solid var(--ink);background:none;color:inherit;border-radius:8px;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--ink);color:var(--bg);width:100%;margin-top:8px}header button{min-height:44px;border:0;padding:8px 4px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.col{display:grid;gap:10px;margin:14px 0}.col button{text-align:start}.share{display:block;padding:12px 18px;border-radius:8px;background:var(--green);color:#111;font-weight:600;text-decoration:none}
+ol{padding-inline-start:22px;margin:0 0 16px}li{margin-bottom:8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;color:#111;margin:0 -16px 22px}.duo>div{padding:26px 10px;display:flex;align-items:center;justify-content:center;gap:16px;height:190px}.duo>div:first-child{background:var(--red)}.duo>div:last-child{background:var(--green)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;text-align:start}
+.row small{font-weight:400;grid-column:1}.row b{font-size:15px;align-self:center}.row:disabled{opacity:.45;cursor:default}
+.lv1{color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--red);text-underline-offset:4px}.lv2{color:var(--warn)}
+.stage{background:#fff;color:#000;margin:0 -16px 16px;padding:16px;min-height:220px;display:flex;align-items:center;justify-content:center;border-block:1px solid var(--line)}
+.stage svg,.stage canvas{display:block;max-width:100%}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin-bottom:14px}.pad button{height:62px;padding:0;font-size:26px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.keys button{font-size:22px;padding:4px}.keys .w{grid-column:1/-1;font-size:17px}
+.stop{background:#b3160c;color:#fff;margin:0 -16px 20px;padding:28px 16px}
+.q{border-bottom:1px solid var(--line);padding:14px 0}.q div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.q button{min-height:44px;padding:6px 16px}.q button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;height:44px;accent-color:var(--green)}
+input[type=number],textarea{font:inherit;font-size:18px;padding:10px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:inherit;width:120px}textarea{width:100%;height:190px;font-size:16px}
+.note{background:var(--panel);padding:14px 16px;border-radius:8px}
+.big{font-size:88px;font-weight:800;line-height:1}
+.ends{margin:0 -16px;background:#fff;color:#111;padding:16px 0}.ends i{display:block;height:26px;background:#2fb36d}.ends div{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><button id="back" hidden></button><span></span><button id="lang"></button></header>
+<main id="app"></main>
+<script>
+{
+// ---------- language: every text is [English, 繁體中文]; add a language by adding an item to LANGS and to each text ----------
+const LANGS=['en','zh-Hant'];
+let db={mm:0,safe:null,res:{},hist:[],lang:/^zh/i.test(navigator.language)?1:0};
+try{const s=JSON.parse(localStorage.getItem('eye_self_check'));if(s)db={...db,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('eye_self_check',JSON.stringify(db))}catch(e){}};
+const t=(a,l=db.lang)=>Array.isArray(a)?(a[l]??a[0]):a;
+const $=s=>document.querySelector(s),app=$('#app');
+let acts=[],cur=null,run=0;
+const b=(label,fn,cls='',x='')=>{acts.push(fn);return`<button class="${cls}" data-i="${acts.length-1}" ${x}>${t(label)}</button>`};
+const draw=()=>{acts=[];document.documentElement.lang=LANGS[db.lang];$('#lang').textContent=db.lang?'English':'繁體中文';$('#back').textContent=t(['← All checks','← 全部檢查']);$('#back').hidden=cur===home;const after=cur();if(typeof after==='function')after()};
+const go=f=>{run++;cur=f;draw();scrollTo(0,0)};
+app.addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(x&&!x.disabled)acts[x.dataset.i](x)});
+$('#lang').onclick=()=>{db.lang=1-db.lang;save();draw()};
+$('#back').onclick=()=>go(home);
+const day=()=>{const d=new Date,p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const EYES=['R','L'],eye=e=>e==='R'?['right eye','右眼']:['left eye','左眼'];
+const coverText=e=>e==='R'?['Test your <b>right eye</b>. Cover the left eye with your palm; do not press on it.','檢查<b>右眼</b>。用手掌遮住左眼，不要壓迫眼球。']:['Test your <b>left eye</b>. Cover the right eye with your palm; do not press on it.','檢查<b>左眼</b>。用手掌遮住右眼，不要壓迫眼球。'];
+const finish=(key,lv,d)=>{db.res[key]={t:day(),lv,d};db.hist=[...db.hist.filter(h=>!(h.key===key&&h.t===day())),{key,t:day(),lv,d}].slice(-200);save();go(()=>result(key))};
+const E=(size,rot)=>`<svg width="${size}" height="${size}" viewBox="0 0 5 5" style="flex:none" aria-hidden="true"><path transform="rotate(${rot*90} 2.5 2.5)" d="M0 0H5V1H1V2H5V3H1V4H5V5H0Z" fill="#000"/></svg>`;
+const rnd=n=>Math.floor(Math.random()*n);
+const eSize=(cm,dec)=>{const dpr=devicePixelRatio||1,m=Math.tan(5/dec/60*Math.PI/180)*cm*10*db.mm/5;return{px:Math.max(1,Math.round(m*dpr))/dpr*5,ok:m*dpr>=1.3}};
+const pad=fn=>`<div class="pad"><span></span>${b('↑',()=>fn(3),'','aria-label="up"')}<span></span>${b('←',()=>fn(2),'','aria-label="left"')}<span></span>${b('→',()=>fn(0),'','aria-label="right"')}<span></span>${b('↓',()=>fn(1),'','aria-label="down"')}<span></span></div>`;
+const intro=(title,steps,next)=>()=>{app.innerHTML=`<h2>${t(title)}</h2><ol>${steps.map(s=>`<li>${t(s)}</li>`).join('')}</ol>${b(['Start','開始'],next,'go')}`};
+
+// ---------- checks ----------
+const C={
+safety:{n:['Emergency questions','緊急症狀問題'],s:['Do this first, every time','每次都要先做']},
+cal:{n:['Set screen size','校正螢幕尺寸'],s:['With any bank card, once per device','用任何一張銀行卡，每台裝置做一次']},
+sharp:{n:['Vision sharpness','視力'],s:['Finds weak vision, 40 cm','找出視力不良，距離 40 公分'],cal:1},
+myopia:{n:['Myopia','近視'],s:['Estimates degrees, needs a tape measure','估計度數，需要捲尺'],cal:1},
+near:{n:['Presbyopia','老花眼'],s:['Finds your nearest clear distance','找出最近的清楚距離'],cal:1},
+astig:{n:['Astigmatism','散光'],s:['Line fan','放射線圖'],cal:1},
+color:{n:['Color vision','色覺'],s:['Seven colored-dot plates','七張彩色圓點圖']},
+amsler:{n:['Macula','黃斑部'],s:['Amsler grid, 30 cm','阿姆斯勒方格表，距離 30 公分'],cal:1},
+dry:{n:['Dry eye','乾眼症'],s:['No-blink timer and symptoms','不眨眼計時與症狀']},
+risk:{n:['Cataract, glaucoma, floaters, hyperopia','白內障、青光眼、飛蚊症、遠視'],s:['Questions only; a phone cannot test these well','只有問題；手機無法準確檢查這些項目']}
+};
+const LV=[['No warning sign','未發現警訊'],['Book an exam','建議預約檢查'],['See a doctor soon','儘快就醫']];
+const safeToday=()=>db.safe&&db.safe.t===day()&&db.safe.ok;
+// Share button: shown only on a public web address (e.g. GitHub Pages), never inside Claude or from a local file
+const pub=/\.github\.io$/.test(location.hostname),link=location.origin+location.pathname+'?openExternalBrowser=1';
+const lineUrl=()=>'https://line.me/R/share?text='+encodeURIComponent(t(['Eye self-check (screening only, not a diagnosis)','眼睛自我檢查（僅供初步篩檢，不能診斷疾病）'])+'\n'+link);
+const home=()=>{
+ const ok=safeToday(),next=!ok?'safety':!db.mm?'cal':Object.keys(C).find(k=>k!=='safety'&&k!=='cal'&&db.res[k]?.t!==day());
+ const open=k=>go(k==='safety'?safety():k==='cal'?cal:T[k]());
+ app.innerHTML=`<div class="duo" aria-hidden="true"><div>${E(96,2)}${E(40,3)}</div><div>${E(40,1)}${E(96,0)}</div></div>
+ <h1>${t(['Eye self-check','眼睛自我檢查'])}</h1>
+ <p>${t(['Screening only. It cannot diagnose, and a clear result does not rule out eye disease.','本程式僅供初步篩檢，不能診斷疾病；結果正常也不代表沒有眼疾。'])}</p>
+ ${next?b([`Next: ${C[next].n[0]}`,`下一步：${C[next].n[1]}`],()=>open(next),'go'):b(['See my summary','查看結果摘要'],()=>go(summary),'go')}
+ <div style="margin:18px 0">${Object.keys(C).map(k=>{const c=C[k],r=db.res[k];let st='';
+  if(k==='safety')st=db.safe?.t===day()?(db.safe.ok?t(['Done today','今天已完成']):`<span class="lv2">${t(['Go today','今天就醫'])}</span>`):'';
+  else if(k==='cal')st=db.mm?t(['Done','已完成']):'';else if(r)st=`<span class="lv${r.lv}">${t(LV[r.lv])}</span>`;
+  acts.push(()=>open(k));return`<button class="row" data-i="${acts.length-1}" ${(k!=='safety'&&!ok)||(c.cal&&!db.mm)?'disabled':''}><span>${t(c.n)}</span><b>${st}</b><small>${t(c.s)}${r?' · '+r.t:''}</small></button>`}).join('')}</div>
+ <div class="col">${pub?`<a class="share" href="${lineUrl()}" target="_blank" rel="noopener">${t(['Share this app to LINE','用 LINE 分享此程式'])}</a>${b(['Copy the app link','複製程式連結'],x=>{const f=()=>x.textContent=link;navigator.clipboard?navigator.clipboard.writeText(link).then(()=>x.textContent=t(['Link copied','已複製連結']),f):f()},'','style="overflow-wrap:anywhere"')}`:''}${b(['Summary and history','摘要與歷史紀錄'],()=>go(summary))}${b(['About, privacy and sources','說明、隱私與資料來源'],()=>go(about))}</div>`};
+
+// ---------- 1 emergency ----------
+const SQ=[['A sudden shower of new floaters, or many more than usual','突然出現大量新的飛蚊，或比平常多很多'],['New flashes of light','新出現的閃光'],['A curtain or shadow over part of your vision','視野有一部分像被布幕或黑影遮住'],['Sudden loss or sudden blurring of vision, even if it came back','視力突然喪失或突然模糊，即使後來恢復'],['Strong eye pain, or a red eye with blurred vision, halos, headache or nausea','眼睛劇痛，或眼睛發紅並伴隨視力模糊、光暈、頭痛或噁心'],['Sudden double vision, a drooping eyelid, face droop, weak arm or trouble speaking','突然出現複視、眼皮下垂、臉歪、手臂無力或說話困難'],['An eye injury, or a chemical in the eye','眼睛受傷，或化學物質進入眼睛']];
+const safety=()=>{const a=Array(SQ.length).fill(null);return()=>{
+ app.innerHTML=`<h2>${t(C.safety.n)}</h2><p>${t(['Do you have any of these now, or in the last few days?','您現在或最近幾天有以下任何情況嗎？'])}</p>`+SQ.map((q,i)=>`<div class="q">${t(q)}<div>${b(['No','沒有'],()=>{a[i]=0;draw()},'',`aria-pressed="${a[i]===0}"`)}${b(['Yes','有'],()=>{a[i]=1;db.safe={t:day(),ok:false,a:[...a]};save();go(emergency)},'',`aria-pressed="${a[i]===1}"`)}</div></div>`).join('')+`<p style="margin-top:16px">${b(['Continue','繼續'],()=>{db.safe={t:day(),ok:true,a};save();go(home)},'go',a.includes(null)?'disabled style="opacity:.4"':'')}</p>`}};
+const emergency=()=>{app.innerHTML=`<div class="stop"><h2>${t(['Go to an eye doctor or emergency room today','請今天就去看眼科或急診'])}</h2><p>${t(['Do not wait and do not continue this self-check. These signs can mean a retinal detachment, acute glaucoma, a stroke or an injury, and early treatment can save sight.','請不要等待，也不要繼續自我檢查。這些症狀可能是視網膜剝離、急性青光眼、中風或外傷，及早治療可能保住視力。'])}</p></div>
+ <ul><li>${t(['Do not drive yourself.','請不要自己開車。'])}</li><li>${t(['Chemical in the eye: rinse with clean running water now, for at least 15 minutes, then go.','化學物質進入眼睛：立刻用乾淨的流動清水沖洗至少 15 分鐘，然後就醫。'])}</li><li>${t(['Sudden double vision, face droop, weak arm or trouble speaking: call an ambulance now (119 in Taiwan).','突然複視、臉歪、手臂無力或說話困難：立刻叫救護車（台灣請撥 119）。'])}</li></ul>
+ <div class="col">${b(['I pressed Yes by mistake','我按錯了，重新回答'],()=>go(safety()))}</div>`};
+
+// ---------- calibration: a bank card's short side is 53.98 mm ----------
+const cal=()=>{let h=db.mm?db.mm*53.98:330;const set=v=>{h=Math.min(620,Math.max(180,v));$('#gap').style.height=h+'px';$('#sl').value=h};
+ app.innerHTML=`<h2>${t(C.cal.n)}</h2><p>${t(['Lay a bank card sideways on the screen, back side up; it may stick out at the sides. Move the slider until the white gap is exactly as tall as the card’s <b>short side</b> (54 mm on a ruler).','將銀行卡橫放在螢幕上，背面朝上，兩側超出螢幕沒關係。移動滑桿，直到白色區域的高度剛好等於卡片的<b>短邊</b>（用尺量為 54 公釐）。'])}</p>
+ <div class="ends"><i></i><div id="gap" style="height:${h}px">${t(['Card goes here','卡片放這裡'])}</div><i></i></div>
+ <input id="sl" type="range" min="180" max="620" step="0.5" value="${h}" aria-label="${t(['Size','尺寸'])}">
+ <div style="display:flex;gap:10px">${b('−',()=>set(h-1),'','style="flex:1" aria-label="smaller"')}${b('+',()=>set(h+1),'','style="flex:1" aria-label="larger"')}</div>
+ ${b(['It matches, save','大小相符，儲存'],()=>{db.mm=h/53.98;save();go(home)},'go')}<p class="soft" style="margin-top:12px">${t(['Do not zoom the page afterwards.','之後請不要縮放頁面。'])}</p>`;
+ $('#sl').oninput=e=>set(+e.target.value)};
+
+// ---------- tests ----------
+const T={
+sharp(){const LEV=[.1,.2,.3,.4,.5,.6,.8,1].filter(v=>eSize(40,v).ok),out={};let i=0,l=0,ok=0,bad=0,r=rnd(4);
+ const test=()=>{const e=EYES[i];app.innerHTML=`<p>${t(coverText(e))} ${t(['Keep 40 cm away. Which way do the open ends of the E point?','保持 40 公分。E 的開口朝哪個方向？'])}</p><div class="stage">${E(eSize(40,LEV[l]).px,r)}</div>${pad(a=>{a===r?ok++:bad++;let nr=rnd(4);r=nr===r&&Math.random()<.5?(nr+1)%4:nr;step()})}${b(['I cannot see it','看不清楚'],()=>{bad=2;step()},'go')}`};
+ const end=()=>{out[EYES[i]]=l?LEV[l-1]:0;l=ok=bad=0;if(++i<2)go(test);else{const m=Math.min(out.R,out.L),d=Math.abs(out.R-out.L);finish('sharp',m<.1?2:(m<Math.min(.8,LEV.at(-1))||d>=.3)?1:0,{...out,max:LEV.at(-1)})}};
+ const step=()=>{if(ok>=3){l++;ok=bad=0;if(l>=LEV.length)return end()}else if(bad>=2)return end();draw()};
+ return intro(C.sharp.n,[['Wear your usual glasses or contact lenses, including reading glasses if you use them.','戴上平常的眼鏡或隱形眼鏡；若使用老花眼鏡也請戴上。'],['Sit in a bright room and set the screen to high brightness.','在明亮的房間，將螢幕亮度調高。'],['Measure 40 cm from your eye to the screen and keep that distance.','量好眼睛到螢幕 40 公分，並保持這個距離。'],['Guess when unsure. The E gets smaller.','不確定時可以猜。E 會越來越小。']],()=>go(test))},
+
+myopia(){const D=[200,100,67,50,40,33,25,20,15],out={};let i=0,k=0,rs=[],an=[],ph='ready',n=0;
+ const next=()=>{const good=an.length===3&&an.every((a,j)=>a===rs[j]);ph='ready';an=[];
+  if(good||k===D.length-1){out[EYES[i]]=good?k:-1;k=0;if(++i>1){const v=Object.values(out);return finish('myopia',v.some(x=>x<0)?1:v.some(x=>x>0)?1:0,out)}}else k++;go(test)};
+ const start=()=>{rs=[0,0,0].map(()=>rnd(4));n=6;ph='count';const my=run;const tick=()=>{if(run!==my)return;n--;if(n>0){draw();setTimeout(tick,1000)}else{ph='show';draw();setTimeout(()=>{if(run===my){ph='answer';draw()}},4000)}};tick()};
+ const test=()=>{const e=EYES[i];
+  if(ph==='ready')app.innerHTML=`<p>${t(coverText(e))}</p><p class="big">${D[k]}<span style="font-size:28px"> cm</span></p><p>${t(['Put the phone at eye height, this far from your eye. For 1 m or more, stand it on a table. Press start, get into position, and remember the direction of three E’s from left to right.','將手機放在與眼睛同高、距離眼睛這麼遠的位置；1 公尺以上請立在桌上。按開始後就定位，由左到右記住三個 E 的方向。'])}</p>${b(['Start 5-second countdown','開始 5 秒倒數'],start,'go')}`;
+  else if(ph==='count')app.innerHTML=`<div class="stage"><span class="big">${n}</span></div><p>${t([`Keep ${D[k]} cm. Do not squint.`,`保持 ${D[k]} 公分，不要瞇眼。`])}</p>`;
+  else if(ph==='show'){const s=eSize(D[k],.5).px;app.innerHTML=`<div class="stage" style="gap:${Math.max(8,s)}px">${rs.map(r=>E(s,r)).join('')}</div>`}
+  else app.innerHTML=`<h2>${t([`E number ${an.length+1} of 3`,`第 ${an.length+1} 個 E（共 3 個）`])}</h2><p>${t(['Which way did the open ends point?','開口朝哪個方向？'])}</p>${pad(a=>{an.push(a);an.length===3?next():draw()})}${b(['I could not read them','我看不清楚'],()=>{an=[];next()},'go')}`};
+ return intro(C.myopia.n,[['Take off your glasses or contact lenses.','請取下眼鏡或隱形眼鏡。'],['Have a tape measure ready. The test starts at 2 m and comes closer.','準備捲尺。檢查從 2 公尺開始，逐漸靠近。'],['Use a bright room. Do not squint.','在明亮的房間進行，不要瞇眼。'],['Do not walk around without your glasses if that is unsafe for you; ask someone to help.','若不戴眼鏡走動不安全，請找人協助。']],()=>go(test))},
+
+near(){return()=>{app.innerHTML=`<h2>${t(C.near.n)}</h2><ol><li>${t(['Wear your <b>distance</b> glasses if you have them. Take off reading glasses.','若有<b>看遠</b>的眼鏡請戴上；請取下老花眼鏡。'])}</li><li>${t(['Keep both eyes open. Hold the phone at arm’s length, then bring it slowly closer.','雙眼睜開。手臂伸直拿手機，再慢慢靠近。'])}</li><li>${t(['Stop at the nearest point where the text is still sharp. Measure from eye to screen.','停在文字仍然清楚的最近位置，量眼睛到螢幕的距離。'])}</li></ol>
+ <div class="stage" style="min-height:110px;font-size:${2.1*db.mm}px;line-height:1.5;text-align:center"><span>${t(['The morning train to the coast<br>leaves from platform four at nine.','早上九點開往海邊的火車<br>在第四月台發車。'])}</span></div>
+ <label for="cm">${t(['Nearest sharp distance (cm)','最近的清楚距離（公分）'])}</label><br><input id="cm" type="number" inputmode="decimal" min="5" max="150"><p id="err" class="lv2" role="alert"></p>
+ ${b(['Save','儲存'],()=>{const v=+$('#cm').value;if(!(v>=5&&v<=150))return $('#err').textContent=t(['Enter a distance from 5 to 150 cm.','請輸入 5 到 150 公分。']);finish('near',v>=30?1:0,{cm:v})},'go')}${b(['Not sharp even at arm’s length','手臂伸直仍看不清楚'],()=>finish('near',1,{cm:0}),'go')}`}},
+
+astig(){const out={};let i=0,pick=false;const H=['12–6','1–7','2–8','3–9','4–10','5–11'];
+ const done=v=>{out[EYES[i]]=v;pick=false;if(++i<2)go(test);else finish('astig',out.R||out.L?1:0,out)};
+ const test=()=>{const s=Math.min(58*db.mm,innerWidth-32,460);let g='';for(let a=0;a<12;a++)for(const o of[-2.2,0,2.2])g+=`<line x1="${o}" y1="-18" x2="${o}" y2="-78" transform="rotate(${a*30})"/>`;for(let a=1;a<13;a++)g+=`<text x="${91*Math.sin(a*Math.PI/6)}" y="${-91*Math.cos(a*Math.PI/6)+4}">${a}</text>`;
+ app.innerHTML=`<p>${t(coverText(EYES[i]))} ${t(['Look at the center.','請看中央。'])}</p><div class="stage"><svg width="${s}" height="${s}" viewBox="-100 -100 200 200" stroke="#000" stroke-width="1" style="font:700 11px Archivo,sans-serif" text-anchor="middle"><style>text{stroke:none}</style>${g}</svg></div>
+ ${pick?`<p>${t(['Which lines look darkest or sharpest?','哪一組線看起來最黑或最清楚？'])}</p><div class="keys">${H.map(h=>b(h,()=>done(h))).join('')}</div>`:`<div class="col">${b(['All lines look equally dark','所有線條一樣黑'],()=>done(0))}${b(['Some lines look darker or sharper','有些線條比較黑或比較清楚'],()=>{pick=true;draw()})}${b(['Everything is blurred the same','全部一樣模糊'],()=>done('blur'))}</div>`}`};
+ return intro(C.astig.n,[['Take off your glasses to check the eye itself. Keep them on to check whether your glasses still correct it.','取下眼鏡可檢查眼睛本身；戴著眼鏡可檢查鏡片是否仍合適。'],['Hold the phone about 40 cm away, or closer if it is blurred.','手機距離約 40 公分；若模糊可靠近一些。'],['Keep your head straight.','頭部保持正直。']],()=>go(test))},
+
+color(){const P=['demo','P','D','P','D','D','T'].map(k=>({k,n:2+rnd(8),seed:rnd(1e9)}));let i=0;const ans=[];
+ P.forEach((p,j)=>{while(p.n===7||(j&&p.n===P[j-1].n))p.n=2+rnd(8)});
+ const test=()=>{app.innerHTML=`<p>${t([`Plate ${i+1} of 7. Which number do you see?`,`第 ${i+1} 張，共 7 張。您看到什麼數字？`])}</p><div class="stage"><canvas id="cv" width="640" height="640" style="width:min(320px,100%)"></canvas></div><div class="keys">${[1,2,3,4,5,6,7,8,9,0].map(n=>b(String(n),()=>put(n))).join('')}${b(['No number','看不到數字'],()=>put(-1),'w')}</div>`;return()=>plate($('#cv'),P[i])};
+ const put=n=>{ans.push(n===P[i].n);if(++i<7)go(test);else{const rg=ans.slice(1,6).filter(x=>!x).length,d={demo:ans[0],rg,by:!ans[6]};finish('color',!d.demo||rg>=2||d.by?1:0,d)}};
+ return intro(C.color.n,[['Turn off Night Shift, True Tone, eye-comfort and any color filter.','關閉夜覽、原彩顯示、護眼模式及任何色彩濾鏡。'],['Set the screen to high brightness. Wear your usual glasses, not tinted ones.','將螢幕亮度調高。戴平常的眼鏡，不要戴有色鏡片。'],['Hold the phone about 50 cm away and answer within about 5 seconds.','手機距離約 50 公分，約 5 秒內作答。']],()=>go(test))},
+
+amsler(){const out={};let i=0,mk=[];
+ const test=()=>{const c=5*db.mm,n=Math.max(8,Math.min(20,Math.floor(Math.min(innerWidth-34,640)/c/2)*2)),s=n*c;let g='';for(let k=0;k<=n;k++)g+=`<path d="M${k*c} 0V${s}M0 ${k*c}H${s}"/>`;
+ app.innerHTML=`<p>${t(coverText(EYES[i]))} ${t(['Keep looking at the center dot for 10 seconds.','持續注視中央圓點 10 秒。'])}</p><div class="stage" style="padding:16px 0"><svg id="am" width="${s+2}" height="${s+2}" viewBox="-1 -1 ${s+2} ${s+2}" stroke="#000" stroke-width="1" fill="none">${g}<circle cx="${s/2}" cy="${s/2}" r="${.9*db.mm}" fill="#000"/>${mk.map(m=>`<circle cx="${m[0]*s}" cy="${m[1]*s}" r="${c*.8}" fill="#f0483c88" stroke="none"/>`).join('')}</svg></div>
+ <p class="soft">${t(['Tap the grid to mark any wavy, blurred or missing area.','若有彎曲、模糊或缺失的區域，請在方格上點出來。'])}</p>
+ <div class="col">${b(['All lines are straight and complete','所有線條筆直且完整'],()=>done(0))}${b(['Some lines are wavy or bent','有些線條彎曲或變形'],()=>done(1))}${b(['Some areas are blurred, dark or missing','有些區域模糊、變暗或缺失'],()=>done(2))}${mk.length?b(['Clear marks','清除標記'],()=>{mk=[];draw()}):''}</div>`;
+ $('#am').onclick=e=>{const r=$('#am').getBoundingClientRect();mk.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);draw()}};
+ const done=v=>{out[EYES[i]]=v||(mk.length?2:0);out[EYES[i]+'m']=mk;mk=[];if(++i<2)go(test);else finish('amsler',out.R||out.L?2:0,out)};
+ return intro(C.amsler.n,[['Wear your reading glasses if you use them.','若使用老花眼鏡請戴上。'],['Hold the phone 30 cm from your eye in good light.','在光線充足處，手機距離眼睛 30 公分。'],['Look only at the center dot and notice the lines around it.','只看中央圓點，同時留意周圍的線條。'],['A phone shows only part of the full 10 cm grid. A tablet covers more.','手機只能顯示完整 10 公分方格表的一部分；平板可顯示較多。']],()=>go(test))},
+
+dry(){const Q=[['Dry, gritty or burning eyes','眼睛乾澀、有異物感或灼熱'],['Vision that clears after blinking','眨眼後視線變清楚'],['Tired or sore eyes with screens','看螢幕時眼睛疲勞或痠痛'],['Discomfort in wind or air conditioning','吹風或在冷氣房時不舒服'],['Watering eyes','流眼淚']],A=[['Never','從不'],['Sometimes','有時'],['Often','經常'],['Always','總是']],a=Array(5).fill(null),tm=[];let t0=0;
+ const timer=()=>{app.innerHTML=`<h2>${t([`Round ${tm.length+1} of 2`,`第 ${tm.length+1} 次，共 2 次`])}</h2><div class="stage"><span class="big" id="s">${t0?((performance.now()-t0)/1000).toFixed(1):'0.0'}</span></div>${t0?b(['I blinked or it feels uncomfortable','我眨眼了或感到不舒服'],stop,'go','style="min-height:120px"'):`<p>${t(['Blink normally a few times, then press start and keep your eyes open. Stop at the first discomfort; do not force it.','先正常眨眼幾次，再按開始並保持睜眼。一感到不舒服就停止，不要勉強。'])}</p>${b(['Start','開始'],()=>{t0=performance.now();draw();const my=run;const f=()=>{if(run!==my||!t0)return;const v=(performance.now()-t0)/1000;if(v>=30)return stop();$('#s').textContent=v.toFixed(1);requestAnimationFrame(f)};f()},'go')}`}`};
+ const stop=()=>{tm.push(Math.min(30,Math.round((performance.now()-t0)/100)/10));t0=0;if(tm.length<2)go(timer);else{const s=Math.max(...tm),q=a.reduce((x,y)=>x+y,0);finish('dry',s<10||q>=6?1:0,{s,q})}};
+ const qs=()=>{app.innerHTML=`<h2>${t(['In the last week','最近一週'])}</h2>`+Q.map((q,i)=>`<div class="q">${t(q)}<div>${A.map((x,v)=>b(x,()=>{a[i]=v;draw()},'',`aria-pressed="${a[i]===v}"`)).join('')}</div></div>`).join('')+b(['Continue','繼續'],()=>go(timer),'go',a.includes(null)?'disabled style="opacity:.4;margin-top:16px"':'style="margin-top:16px"')};
+ return intro(C.dry.n,[['Take out contact lenses and wait a few minutes.','取下隱形眼鏡並等待幾分鐘。'],['Stay out of wind and air conditioning.','避開風和冷氣直吹。'],['Answer five questions, then do a short no-blink test twice.','回答五個問題，再做兩次短暫的不眨眼測試。']],()=>go(qs))},
+
+risk(){const a=Array(RQ.length).fill(null);return()=>{app.innerHTML=`<h2>${t(['Questions about other eye diseases','其他眼疾相關問題'])}</h2>`+RQ.map((q,i)=>`<div class="q">${t(q.q)}<div>${b(['No','否'],()=>{a[i]=0;draw()},'',`aria-pressed="${a[i]===0}"`)}${b(['Yes','是'],()=>{a[i]=1;draw()},'',`aria-pressed="${a[i]===1}"`)}</div></div>`).join('')+b(['See result','查看結果'],()=>finish('risk',a[4]&&1||a.some(Boolean)?1:0,{a}),'go',a.includes(null)?'disabled style="opacity:.4;margin-top:16px"':'style="margin-top:16px"')}}
+};
+const RQ=[{g:'cat',q:['Is your vision slowly becoming cloudy, or are colors fading?','視力是否逐漸變霧，或顏色變淡？']},{g:'cat',q:['Do headlights at night cause strong glare or halos?','夜間車燈是否造成強烈眩光或光暈？']},{g:'gla',q:['Does a parent, brother, sister or child have glaucoma?','父母、兄弟姊妹或子女是否有青光眼？']},{g:'gla',q:['Have you used steroid medicine for a long time, or are you very nearsighted (over 600 degrees)?','是否長期使用類固醇，或有高度近視（超過 600 度）？']},{g:'gla',q:['Do you bump into things at your side, or miss steps?','是否常撞到旁邊的東西，或踩空階梯？']},{g:'flo',q:['Do you have old floaters that have not changed?','是否有長期存在且沒有變化的飛蚊？']},{g:'hyp',q:['Do your eyes ache or your head hurt after near work, while far vision is clear?','看遠清楚，但近距離用眼後是否眼睛痠或頭痛？']},{g:'gen',q:['Do you have diabetes or high blood pressure?','是否有糖尿病或高血壓？']},{g:'gen',q:['Are you 40 or older with no full eye exam in the last 2 years?','是否年滿 40 歲，且最近 2 年沒有完整的眼科檢查？']}];
+const RG={cat:['Cataract: your answers fit common cataract symptoms. An eye doctor can see it with a slit lamp.','白內障：您的回答符合常見的白內障症狀。眼科醫師可用裂隙燈檢查。'],gla:['Glaucoma: you reported a risk or a possible side-vision sign. Ask for eye pressure, optic nerve and visual field tests.','青光眼：您有風險因素或可能的周邊視野徵兆。請要求檢查眼壓、視神經及視野。'],flo:['Floaters: old, unchanged floaters are usually harmless. Sudden new ones or flashes need a doctor the same day.','飛蚊症：長期不變的飛蚊通常無害；若突然增加或出現閃光，請當天就醫。'],hyp:['Hyperopia: eye strain at near can come from uncorrected farsightedness. An eye exam measures it properly.','遠視：近距離用眼疲勞可能來自未矯正的遠視，需由眼科驗光確認。'],gen:['General: ask for a full exam with dilated pupils. Diabetes and high blood pressure can harm the retina without symptoms.','一般建議：請安排散瞳眼底檢查。糖尿病和高血壓可能在沒有症狀時損害視網膜。']};
+
+// ---------- color plates: colors sit on the protan, deutan or tritan confusion line (Viénot 1999 LMS matrix), brightness is random ----------
+function plate(cv,p){let sd=p.seed;const R=()=>{sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296};
+ const o=document.createElement('canvas');o.width=o.height=640;const m=o.getContext('2d',{willReadFrequently:true});m.font='800 430px Arial,sans-serif';m.textAlign='center';m.textBaseline='middle';m.fillText(p.n,320,345);const px=m.getImageData(0,0,640,640).data;
+ const K={demo:[[.62,.16,.05],[.30,.34,.36]],P:[[.62,.185,.07],[.10,.25,.072]],D:[[.55,.17,.066],[.12,.348,.08]],T:[[.36,.33,.08],[.44,.25,.56]]}[p.k];
+ const hex=c=>`rgb(${c.map(v=>Math.round(255*(v<=.0031308?12.92*v:1.055*Math.min(1,v)**(1/2.4)-.055)))})`;
+ const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,640,640);const G=[];
+ for(const[r,tries]of[[17,700],[13,1800],[9,5000],[6,9000]])for(let k=0;k<tries;k++){const a=R()*6.2832,d=Math.sqrt(R())*(312-r),X=320+d*Math.cos(a),Y=320+d*Math.sin(a);if(G.every(g=>(g[0]-X)**2+(g[1]-Y)**2>(g[2]+r+1.5)**2))G.push([X,Y,r])}
+ for(const[X,Y,r]of G){const on=px[(Math.round(Y)*640+Math.round(X))*4+3]>127,j=.62+R()*.85;x.fillStyle=hex(K[on?0:1].map(v=>v*j));x.beginPath();x.arc(X,Y,r,0,7);x.fill()}}
+
+// ---------- results: returns [en, zh] lines ----------
+const M=k=>k<0?null:k===0?0:(()=>{const D=[200,100,67,50,40,33,25,20,15],r=v=>Math.round(v*2)/2;return[r(100/D[k-1]+.5),r(100/D[k]+1)]})();
+const say={
+sharp:d=>[...EYES.map(e=>{const v=d[e],m=v===d.max;return[`${e==='R'?'Right':'Left'} eye: ${v?v.toFixed(1)+(m?' or better':''):'below 0.1'} at 40 cm`,`${eye(e)[1]}：40 公分視力 ${v?v.toFixed(1)+(m?' 以上':''):'低於 0.1'}`]}),Math.min(d.R,d.L)<.1?['Very weak vision. See an eye doctor within days; if it came on suddenly, go today.','視力非常弱。請於數日內看眼科；若是突然發生，請今天就醫。']:Math.min(d.R,d.L)<Math.min(.8,d.max)||Math.abs(d.R-d.L)>=.3?['One or both eyes see less than expected. New glasses may be enough, but have the cause checked.','一眼或雙眼視力低於預期。也許只需重新配鏡，但仍應檢查原因。']:['Near sharpness is good. This does not test far vision.','近距離視力良好。本項不檢查遠距離視力。']],
+myopia:d=>[...EYES.map(e=>{const m=M(d[e]),n=e==='R'?'Right':'Left';return m===null?[`${n} eye: no estimate; the E’s were not readable at any distance`,`${eye(e)[1]}：無法估計，任何距離都看不清 E`]:m===0?[`${n} eye: none or mild, below about 150 degrees (−1.50 D)`,`${eye(e)[1]}：無近視或輕度，約低於 150 度（−1.50 D）`]:[`${n} eye: about ${m[0]*100}–${m[1]*100} degrees (−${m[0].toFixed(2)} to −${m[1].toFixed(2)} D)`,`${eye(e)[1]}：約 ${m[0]*100}–${m[1]*100} 度（−${m[0].toFixed(2)} 至 −${m[1].toFixed(2)} D）`]}),d.R<0||d.L<0?['Other causes than myopia are possible. Have an eye exam.','可能是近視以外的原因，請接受眼科檢查。']:['A rough range. Astigmatism, cataract or squinting can change it. Do not order glasses from it.','僅為大略範圍，散光、白內障或瞇眼都會影響。請勿依此配鏡。']],
+near:d=>{const v=d.cm,add=v?Math.max(0,Math.round((2.5-50/v)*4)/4):0;return v===0?[['Text was not sharp even at arm’s length.','手臂伸直仍看不清楚文字。'],['You probably need reading glasses. An eye exam also rules out other causes.','可能需要老花眼鏡；眼科檢查也可排除其他原因。']]:[[`Nearest sharp distance: ${v} cm`,`最近清楚距離：${v} 公分`],v<30?['No clear presbyopia at normal reading distance.','在一般閱讀距離沒有明顯老花。']:[`This fits presbyopia. A rough starting point for reading at 40 cm is +${add.toFixed(2)} D (about ${Math.round(add*100)} degrees); an optician must confirm it.`,`符合老花眼的表現。40 公分閱讀的粗略參考值為 +${add.toFixed(2)} D（約 ${Math.round(add*100)} 度），需由驗光人員確認。`]]},
+astig:d=>[...EYES.map(e=>{const n=e==='R'?'Right':'Left',v=d[e];return!v?[`${n} eye: all lines equal`,`${eye(e)[1]}：線條一致`]:v==='blur'?[`${n} eye: all lines blurred, no answer about astigmatism`,`${eye(e)[1]}：全部模糊，無法判斷散光`]:[`${n} eye: lines ${v} look darker`,`${eye(e)[1]}：${v} 方向的線條較黑`]}),(d.R&&d.R!=='blur')||(d.L&&d.L!=='blur')?['Possible astigmatism. This test cannot give degrees.','可能有散光。本測試無法得出度數。']:d.R||d.L?['Repeat closer to the screen, or have your glasses checked.','請靠近螢幕重做，或檢查眼鏡度數。']:['No sign of astigmatism in this test.','本測試未見散光徵兆。']],
+color:d=>!d.demo?[['The practice plate was missed, so the result is not reliable. Check brightness and filters, then repeat.','示範圖答錯，結果不可靠。請檢查亮度與濾鏡後重做。']]:[[`Red-green plates missed: ${d.rg} of 5. Blue-yellow plate: ${d.by?'missed':'correct'}`,`紅綠色圖答錯：${d.rg}／5 張。藍黃色圖：${d.by?'答錯':'正確'}`],d.rg>=2||d.by?['Possible color vision deficiency. Screens vary, so confirm with printed plates. A color change that is new should be seen soon.','可能有色覺異常。螢幕顏色有差異，請以印刷色覺圖確認。若是最近才出現的顏色變化，請儘快就醫。']:['No sign of color vision deficiency in this test.','本測試未見色覺異常。']],
+amsler:d=>[...EYES.map(e=>[`${e==='R'?'Right':'Left'} eye: ${['lines straight and complete','wavy or bent lines','blurred, dark or missing area'][d[e]]}`,`${eye(e)[1]}：${['線條筆直完整','線條彎曲或變形','有模糊、變暗或缺失區域'][d[e]]}`]),d.R||d.L?['Contact an eye doctor now, ideally to be seen within a day or two. New distortion can be wet macular degeneration, which needs fast treatment.','請立即聯絡眼科，最好一兩天內就診。新出現的變形可能是濕性黃斑部病變，需要儘快治療。']:['No warning sign found. Early macular disease can still be missed.','未發現警訊，但早期黃斑部病變仍可能漏檢。']],
+dry:d=>[[`Longest time without blinking: ${d.s} s${d.s>=30?' or more':''}. Symptom score: ${d.q} of 15`,`最長不眨眼時間：${d.s} 秒${d.s>=30?'以上':''}。症狀分數：${d.q}／15`],d.s<10||d.q>=6?['Dry eye is possible. Under 10 seconds is a common warning level. See an eye doctor if it continues.','可能有乾眼症。少於 10 秒是常用的警示標準。若持續不適請看眼科。']:['No strong sign of dry eye.','沒有明顯的乾眼徵兆。']],
+risk:d=>{const g=[...new Set(RQ.filter((q,i)=>d.a[i]).map(q=>q.g))];return g.length?g.map(x=>RG[x]):[['No risk answers. Glaucoma and early cataract can still be present without symptoms, so keep regular eye exams.','沒有風險項目。青光眼與早期白內障可能沒有症狀，仍請定期檢查。']]}
+};
+const result=k=>{const r=db.res[k];app.innerHTML=`<h2>${t(C[k].n)}</h2><p class="lv${r.lv}" style="font-weight:800;font-size:22px">${t(LV[r.lv])}</p>${say[k](r.d).map(x=>`<p>${t(x)}</p>`).join('')}${b(['Back to all checks','回到全部檢查'],()=>go(home),'go')}<div class="col">${b(['Repeat this check','重做這項檢查'],()=>go(T[k]()))}</div>`};
+const text=l=>{const s=[t(['Eye_Self_Check summary','Eye_Self_Check 結果摘要'],l)+' '+day(),t(['Self-screening on a phone, not a diagnosis.','手機自我篩檢，並非診斷。'],l)];
+ if(db.safe){s.push('',t(C.safety.n,l)+' ('+db.safe.t+')');const y=SQ.filter((q,i)=>db.safe.a?.[i]);s.push(...(y.length?y.map(q=>'- '+t(['YES: ','有：'],l)+t(q,l)):['- '+t(['None reported','無'],l)]))}
+ for(const k in T)if(db.res[k])s.push('',`${t(C[k].n,l)} (${db.res[k].t}): ${t(LV[db.res[k].lv],l)}`,...say[k](db.res[k].d).map(x=>'- '+t(x,l)));return s.join('\n')};
+const summary=()=>{const any=Object.keys(T).filter(k=>db.res[k]);app.innerHTML=`<h2>${t(['Summary for your eye doctor','給眼科醫師的摘要'])}</h2>${db.safe&&!db.safe.ok?`<div class="stop">${t(['You reported an emergency sign. Go to an eye doctor or emergency room today.','您回報了緊急症狀，請今天就去看眼科或急診。'])}</div>`:''}
+ ${any.length?any.sort((x,y)=>db.res[y].lv-db.res[x].lv).map(k=>`<h3>${t(C[k].n)}: <span class="lv${db.res[k].lv}">${t(LV[db.res[k].lv])}</span></h3>${say[k](db.res[k].d).map(x=>`<div>${t(x)}</div>`).join('')}`).join(''):`<p>${t(['No checks done yet.','尚未完成任何檢查。'])}</p>`}
+ <h3>${t(['Text to copy','可複製的文字'])}</h3><textarea id="tx" readonly aria-label="summary">${text(db.lang)}</textarea>
+ ${b(['Copy','複製'],x=>{const ta=$('#tx');ta.select();navigator.clipboard?.writeText(ta.value).then(()=>x.textContent=t(['Copied','已複製']),()=>x.textContent=t(['Text selected: use Copy on your phone','文字已選取，請用手機的複製功能']))},'go')}
+ ${db.hist.length?`<h3>${t(['History','歷史紀錄'])}</h3>${[...db.hist].reverse().map(h=>`<div class="q"><b>${h.t}</b> ${t(C[h.key].n)}: ${t(LV[h.lv])}<br><small>${say[h.key](h.d).slice(0,2).map(x=>t(x)).join(' · ')}</small></div>`).join('')}`:''}
+ <div class="col">${b(['Delete all results','刪除所有結果'],()=>go(wipe))}</div>`};
+const wipe=()=>{app.innerHTML=`<h2>${t(['Delete all results?','要刪除所有結果嗎？'])}</h2><p>${t(['Results and history on this device will be gone for good. The screen size setting stays.','此裝置上的結果與歷史紀錄將永久刪除，螢幕尺寸設定會保留。'])}</p><div class="col">${b(['Delete','刪除'],()=>{db.res={};db.hist=[];db.safe=null;save();go(home)})}${b(['Keep','保留'],()=>go(summary))}</div>`};
+const about=()=>{app.innerHTML=`<h2>${t(['About this app','關於本程式'])}</h2><p>${t(['This is a screening aid, not a medical device and not a diagnosis. The tests here have not been clinically validated in this app. Children should be examined by an eye doctor instead.','本程式為篩檢輔助工具，不是醫療器材，也不能診斷。程式中的測試未經臨床驗證。兒童應由眼科醫師檢查。'])}</p>
+ <p>${t(['Do not stop or change any treatment because of a result. Keep your regular eye exams even if everything looks clear.','請勿因結果而停止或改變治療。即使結果都正常，仍請定期接受眼科檢查。'])}</p>
+ <h3>${t(['Privacy','隱私'])}</h3><p>${t(['Results stay in this browser on this device. Nothing is sent anywhere, and the camera is not used.','結果只存在此裝置的瀏覽器中，不會傳送到任何地方，也不使用相機。'])}</p>
+ <h3>${t(['Sources','資料來源'])}</h3><ul><li><a href="https://medlineplus.gov/ency/article/003446.htm">MedlinePlus: Home vision tests</a></li><li><a href="https://publications.aston.ac.uk/id/eprint/37125">Wolffsohn 2018: Blink Test, 10 s</a></li><li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6128834/">Maximum blink interval 2018, 12.4 s</a></li></ul><p class="soft">${t(['Color plates are generated by this app and are not Ishihara plates. The symptom score is this app’s own.','色覺圖由本程式產生，並非石原氏色盲檢查圖。症狀分數為本程式自訂。'])}</p>`};
+go(home);
+}
+</script></body></html>
